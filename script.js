@@ -24,19 +24,22 @@ if (!deviceId) {
 let allPhotos = [];
 let currentCategory = "all";
 
-// PERBAIKAN ICON: Pakai key yg lebih pendek untuk memastikan match
-const defaultIcons = { 
-  "TK": "bx-book-reader", "SD": "bx-building", 
-  "SMP": "bx-buildings", "SMA": "bx-graduation", 
-  "SUNSET": "bx-sun", "STREET": "bx-map-alt", "UMUM": "bx-category" 
-};
+// PERBAIKAN ICON: Gunakan Array of Objects untuk urutan pengecekan akurat
+const defaultIcons = [
+  { key: "SMA", icon: "bx-graduation" },
+  { key: "SMP", icon: "bx-buildings" },
+  { key: "SD", icon: "bx-building" },
+  { key: "TK", icon: "bx-book-reader" },
+  { key: "SUNSET", icon: "bx-sun" },
+  { key: "STREET", icon: "bx-map-alt" }
+];
 
 function getCategoryIcon(catName) {
   const nameL = catName.toUpperCase();
-  for (const [key, icon] of Object.entries(defaultIcons)) {
-    if (nameL.includes(key)) return icon;
+  for (const item of defaultIcons) {
+    if (nameL.includes(item.key)) return item.icon;
   }
-  return "bx-folder"; // Default icon
+  return "bx-category"; // Default icon
 }
 
 let isAdmin = localStorage.getItem('maginti_admin') === 'true';
@@ -164,14 +167,27 @@ document.getElementById('btnTheme').onclick = () => {
 };
 
 // ==========================================
-// FIRESTORE LISTENER & RENDER
+// FIRESTORE LISTENER (GALERI & SHARE LINK)
 // ==========================================
+let isInitialLoad = true;
+
 const qPhotos = query(collection(db, "submissions"), orderBy("timestamp", "desc"));
 onSnapshot(qPhotos, (snapshot) => {
   allPhotos = [];
   snapshot.forEach(doc => allPhotos.push({ id: doc.id, ...doc.data() }));
   renderGallery(); 
   if(document.getElementById('adminAjuanModal').classList.contains('active')) renderAdminDashboard();
+
+  // CEK JIKA ADA PARAMETER SHARE LINK "?p=id" PADA AWAL LOAD
+  if (isInitialLoad) {
+    const params = new URLSearchParams(window.location.search);
+    const pId = params.get('p');
+    if (pId) {
+       const targetPhoto = allPhotos.find(p => p.id === pId);
+       if (targetPhoto && targetPhoto.status === 'approved') window.openViewer(targetPhoto);
+    }
+    isInitialLoad = false;
+  }
 });
 
 const qNotif = query(collection(db, "notifications"), where("deviceId", "==", deviceId));
@@ -234,9 +250,8 @@ function renderGallery() {
       card.className = 'card';
       
       let badgeHtml = '';
-      const nameL = p.submitterName.toLowerCase();
-      if (nameL === 'admin system' || nameL === 'dev upload') {
-        badgeHtml = `<span class="badge badge-dev"><i class='bx bxs-check-shield'></i> Dev Upload</span>`;
+      if (p.isAdmin || p.submitterName.toLowerCase() === 'admin system' || p.submitterName.toLowerCase() === 'dev upload') {
+        badgeHtml = `<span class="badge badge-dev"><i class='bx bx-user-secret'></i> By Dev <i class='bx bxs-badge-check' style="color:#3b82f6; font-size:14px; margin-left:2px;"></i></span>`;
       } else {
         badgeHtml = `<span class="badge badge-user"><i class='bx bxs-user'></i> By: ${p.submitterName}</span>`;
       }
@@ -312,7 +327,7 @@ document.getElementById('editForm').onsubmit = async (e) => {
 };
 
 // ==========================================
-// FORM PENGAJUAN (CHIP CATEGORY & TOGGLE)
+// FORM PENGAJUAN (MULTI UPLOAD & PREVIEW CAROUSEL)
 // ==========================================
 const btnTabFile = document.getElementById('btnTabFile');
 const btnTabUrl = document.getElementById('btnTabUrl');
@@ -320,9 +335,12 @@ const containerFile = document.getElementById('inputFileContainer');
 const containerUrl = document.getElementById('inputUrlContainer');
 const subFile = document.getElementById('subFile');
 const subUrl = document.getElementById('subUrl');
+const previewCarousel = document.getElementById('previewCarousel');
 
-btnTabFile.onclick = () => { btnTabFile.classList.add('active'); btnTabUrl.classList.remove('active'); containerFile.style.display = 'block'; containerUrl.style.display = 'none'; subFile.required = true; subUrl.required = false; };
-btnTabUrl.onclick = () => { btnTabUrl.classList.add('active'); btnTabFile.classList.remove('active'); containerUrl.style.display = 'block'; containerFile.style.display = 'none'; subUrl.required = true; subFile.required = false; };
+let selectedFiles = [];
+
+btnTabFile.onclick = () => { btnTabFile.classList.add('active'); btnTabUrl.classList.remove('active'); containerFile.style.display = 'block'; containerUrl.style.display = 'none'; subUrl.required = false; };
+btnTabUrl.onclick = () => { btnTabUrl.classList.add('active'); btnTabFile.classList.remove('active'); containerUrl.style.display = 'block'; containerFile.style.display = 'none'; subUrl.required = true; };
 
 const hiddenInputCat = document.getElementById('subCategory');
 
@@ -351,27 +369,59 @@ function populateCategoryGrid() {
   });
 }
 
+// LOGIKA FILE PREVIEW
+subFile.addEventListener('change', (e) => {
+  const files = Array.from(e.target.files);
+  selectedFiles = selectedFiles.concat(files);
+  renderPreviews();
+  subFile.value = ''; // Reset input agar file sama bisa dipilih lagi jika perlu
+});
+
+function renderPreviews() {
+  if (selectedFiles.length === 0) { previewCarousel.style.display = 'none'; return; }
+  previewCarousel.style.display = 'flex';
+  previewCarousel.innerHTML = '';
+  selectedFiles.forEach((file, index) => {
+    const url = URL.createObjectURL(file);
+    previewCarousel.innerHTML += `
+      <div class="preview-item">
+        <img src="${url}">
+        <button type="button" class="preview-delete" onclick="window.removeSelectedFile(${index})"><i class='bx bx-x'></i></button>
+      </div>
+    `;
+  });
+}
+
+window.removeSelectedFile = (index) => {
+  selectedFiles.splice(index, 1);
+  renderPreviews();
+};
+
 document.getElementById('btnAddPhoto').onclick = () => { 
-  if(checkDailyLimit() && !isAdmin) { window.showToast("Limit Tercapai! Maks. 3 upload per hari.", "error"); return; }
+  const userUploadsToday = countDailyUploads();
+  if(!isAdmin && userUploadsToday >= 3) { window.showToast("Limit Tercapai! Maks. 3 upload per hari.", "error"); return; }
   
-  // Ubah teks limit jika role admin aktif
   const limitTxt = document.getElementById('limitTextUpload');
   if(isAdmin) {
     limitTxt.innerText = "(Mode Admin Aktif: Foto akan langsung dipublish tanpa pending)";
     limitTxt.style.color = "#10b981";
   } else {
-    limitTxt.innerText = "(Limit: Maksimal 3 upload per hari)";
+    limitTxt.innerText = `(Limit: Maksimal 3 upload per hari. Tersisa ${Math.max(0, 3 - userUploadsToday)} kuota)`;
     limitTxt.style.color = "#ef4444";
   }
 
   populateCategoryGrid();
-  hiddenInputCat.value = ""; // Reset
+  hiddenInputCat.value = "";
+  selectedFiles = []; renderPreviews(); // Bersihkan preview lama
   const savedName = localStorage.getItem('maginti_submitter_name');
   if(savedName) document.getElementById('subName').value = savedName;
   openModal('submitModal'); 
 }
 
-function checkDailyLimit() { const today = new Date(); today.setHours(0, 0, 0, 0); return allPhotos.filter(p => p.deviceId === deviceId && (p.timestamp ? p.timestamp.toDate() : new Date()) >= today).length >= 3; }
+function countDailyUploads() { 
+  const today = new Date(); today.setHours(0, 0, 0, 0); 
+  return allPhotos.filter(p => p.deviceId === deviceId && (p.timestamp ? p.timestamp.toDate() : new Date()) >= today).length; 
+}
 
 function compressImage(file) {
   return new Promise((resolve, reject) => {
@@ -393,36 +443,48 @@ function compressImage(file) {
 
 document.getElementById('submitForm').onsubmit = async (e) => {
   e.preventDefault();
-  if(checkDailyLimit() && !isAdmin) { window.showToast("Gagal kirim! Limit harian penuh.", "error"); return; }
+  
+  const isFile = btnTabFile.classList.contains('active');
+  const userUploadsToday = countDailyUploads();
+  
+  // Validasi Limit untuk User Biasa (Hitung jumlah file multi-upload)
+  const incomingCount = isFile ? selectedFiles.length : 1;
+  if(!isAdmin && (userUploadsToday + incomingCount) > 3) { 
+    window.showToast(`Gagal! Sisa kuota harian Anda hanya ${Math.max(0, 3 - userUploadsToday)} foto.`, "error"); 
+    return; 
+  }
 
   const name = document.getElementById('subName').value.trim();
   const title = document.getElementById('subTitle').value.trim();
   const desc = document.getElementById('subDesc').value.trim();
+  const sourceLink = document.getElementById('subSource').value.trim();
   const catSelect = hiddenInputCat.value;
   const catNew = document.getElementById('subNewCategory').value.trim();
   const category = (catNew || catSelect || "UMUM").toUpperCase();
   const btn = document.getElementById('btnSubmitForm');
   localStorage.setItem('maginti_submitter_name', name);
 
-  let finalUrl = ""; const isFile = btnTabFile.classList.contains('active');
-
   try {
-    btn.disabled = true; btn.innerHTML = "<i class='bx bx-loader bx-spin'></i> Memproses...";
+    btn.disabled = true; btn.innerHTML = "<i class='bx bx-loader bx-spin'></i> Memproses Batch...";
+    const finalStatus = isAdmin ? 'approved' : 'pending';
+    
+    // Looping Data Pengiriman (Multi-Upload Support)
     if (isFile) {
-      if (!subFile.files[0]) throw new Error("Pilih file terlebih dahulu!");
-      finalUrl = await compressImage(subFile.files[0]);
+      if (selectedFiles.length === 0) throw new Error("Pilih minimal 1 gambar!");
+      for(let file of selectedFiles) {
+        const finalUrl = await compressImage(file);
+        await addDoc(collection(db, "submissions"), {
+          submitterName: name, deviceId: deviceId, title: title, description: desc,
+          category: category, url: finalUrl, sourceLink: sourceLink, status: finalStatus, isAdmin: isAdmin, timestamp: serverTimestamp()
+        });
+      }
     } else {
       if (!subUrl.value.trim()) throw new Error("Masukkan Link URL yang valid!");
-      finalUrl = subUrl.value.trim();
+      await addDoc(collection(db, "submissions"), {
+        submitterName: name, deviceId: deviceId, title: title, description: desc,
+        category: category, url: subUrl.value.trim(), sourceLink: sourceLink, status: finalStatus, isAdmin: isAdmin, timestamp: serverTimestamp()
+      });
     }
-
-    // LOGIKA ADMIN BYPASS AUTO-PUBLISH
-    const finalStatus = isAdmin ? 'approved' : 'pending';
-
-    await addDoc(collection(db, "submissions"), {
-      submitterName: name, deviceId: deviceId, title: title, description: desc,
-      category: category, url: finalUrl, status: finalStatus, timestamp: serverTimestamp()
-    });
 
     if(isAdmin){
       window.showToast("Berhasil di-upload langsung ke galeri publik!", "success");
@@ -430,7 +492,9 @@ document.getElementById('submitForm').onsubmit = async (e) => {
     } else {
       window.showToast("Berhasil diajukan! Menunggu acc admin.", "success");
     }
+    
     closeModal('submitModal'); document.getElementById('submitForm').reset();
+    selectedFiles = []; renderPreviews();
   } catch(err) { window.showToast(err.message || "Gagal upload, cek koneksi!", "error"); } 
   finally { btn.disabled = false; btn.innerHTML = "<i class='bx bx-cloud-upload'></i> Ajukan Foto"; }
 };
@@ -474,7 +538,7 @@ window.handleModeration = async (docId, status, targetDeviceId, title) => {
 };
 
 // ==========================================
-// VIEWER FULL GAMBAR & DIRECT DOWNLOAD
+// VIEWER FULL GAMBAR & DOWNLOAD & SHARE PER FOTO
 // ==========================================
 window.openViewer = (data) => {
   const viewerImg = document.getElementById('viewerImage');
@@ -490,43 +554,44 @@ window.openViewer = (data) => {
   viewerImg.src = data.url;
 
   document.getElementById('viewerTitle').innerText = data.title;
+  
+  // LOGIKA MENAMPILKAN SUMBER/LINK ASLI JIKA ADA
+  const viewerSource = document.getElementById('viewerSource');
+  if (data.sourceLink) {
+     viewerSource.href = data.sourceLink;
+     viewerSource.style.display = 'inline-block';
+     document.getElementById('viewerDesc').style.marginBottom = '4px';
+  } else {
+     viewerSource.style.display = 'none';
+     document.getElementById('viewerDesc').style.marginBottom = '16px';
+  }
   document.getElementById('viewerDesc').innerText = data.description || '';
   
-  // FETCH BLOB DOWNLOAD AGAR LANGSUNG TERUNDUH (TIDAK BUKA TAB BARU)
   document.getElementById('btnDownloadTrigger').onclick = async function() {
      try {
-       const btn = this;
-       const oriHtml = btn.innerHTML;
-       btn.innerHTML = "<i class='bx bx-loader bx-spin' style='font-size:20px;'></i> Proses...";
-       btn.style.pointerEvents = 'none';
+       const btn = this; const oriHtml = btn.innerHTML;
+       btn.innerHTML = "<i class='bx bx-loader bx-spin' style='font-size:20px;'></i> Proses..."; btn.style.pointerEvents = 'none';
        
        const response = await fetch(data.url);
        if(!response.ok) throw new Error("Gagal Unduh");
-       const blob = await response.blob();
-       const objectUrl = URL.createObjectURL(blob);
+       const blob = await response.blob(); const objectUrl = URL.createObjectURL(blob);
        
-       const link = document.createElement('a');
-       link.href = objectUrl;
-       link.download = data.title.replace(/\s+/g, '_') + '.jpg';
-       document.body.appendChild(link);
-       link.click();
-       document.body.removeChild(link);
-       URL.revokeObjectURL(objectUrl);
+       const link = document.createElement('a'); link.href = objectUrl; link.download = data.title.replace(/\s+/g, '_') + '.jpg';
+       document.body.appendChild(link); link.click(); document.body.removeChild(link); URL.revokeObjectURL(objectUrl);
        
        btn.innerHTML = oriHtml; btn.style.pointerEvents = 'auto';
      } catch(e) {
-       // Fallback kalau ter-blokir CORS
-       const a = document.createElement('a');
-       a.href = data.url; a.download = data.title.replace(/\s+/g, '_') + '.jpg';
+       const a = document.createElement('a'); a.href = data.url; a.download = data.title.replace(/\s+/g, '_') + '.jpg';
        a.target = '_blank'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
        this.innerHTML = "<i class='bx bx-download' style='font-size: 20px;'></i> Download"; this.style.pointerEvents = 'auto';
      }
   };
   
-  // SHARE WHATSAPP KE WEBSITE UTAMA
   document.getElementById('btnShare').onclick = () => {
-    const webUrl = window.location.origin;
-    const text = `Lihat dokumentasi "${data.title}" di Maginti Album!\n\nJelajahi foto aslinya di sini: ${webUrl}`;
+    // MEMBANGUN DEEP LINK MENUJU SPESIFIK FOTO DI WEB
+    const webUrl = window.location.origin + window.location.pathname + "?p=" + data.id;
+    const descText = data.description ? data.description + "\n\n" : "";
+    const text = `Lihat dokumentasi "${data.title}" di Maginti Album!\n\n${descText}Jelajahi foto aslinya di sini:\n${webUrl}`;
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, '_blank');
   };
   openModal('viewerModal');
