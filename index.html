@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MAGINTI ALBUM</title>
   
-  <!-- Font Kustom -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -15,7 +14,6 @@
 </head>
 <body>
 
-  <!-- TOAST NOTIFICATION CUSTOM -->
   <div id="toast" class="toast">
     <i id="toastIcon" class='bx'></i>
     <span id="toastMsg">Message</span>
@@ -44,7 +42,6 @@
         <div class="banner-slide"><img src="https://files.catbox.moe/reqrry.png" alt="Banner 2" /></div>
       </section>
 
-      <!-- SEARCH BAR DENGAN ICON -->
       <div class="search-container">
         <i class='bx bx-search search-icon'></i>
         <input type="text" id="searchInput" class="search-box" placeholder="Cari foto, kategori, atau nama..." autocomplete="off" />
@@ -68,12 +65,10 @@
       <i class='bx bx-x close-modal' onclick="closeModal('menuModal')"></i>
       <h2 style="margin-bottom: 20px;">Navigasi Utama</h2>
       
-      <!-- Menu User Reguler -->
       <div style="display: flex; flex-direction: column; gap: 12px;">
         <a href="https://wa.me/6285137258944" target="_blank" class="btn-outline" style="text-decoration: none;"><i class='bx bxl-whatsapp' style="color:#25D366; font-size:20px;"></i> Hubungi Developer</a>
         <button class="btn-outline" onclick="openInfo()"><i class='bx bx-info-circle' style="font-size:20px;"></i> Info Web</button>
         
-        <!-- Pintu Masuk Admin -->
         <div id="loginAdminWrap">
           <hr style="border: 1px solid var(--card-border); margin: 10px 0;">
           <button class="btn-outline" onclick="triggerAdminLogin()" style="color: #ef4444; border-color: rgba(239,68,68,0.3); justify-content: space-between;">
@@ -83,7 +78,6 @@
         </div>
       </div>
 
-      <!-- Menu Khusus Admin -->
       <div id="adminMenuWrap" style="display: none; flex-direction: column; gap: 12px; margin-top: 10px;">
         <hr style="border: 1px solid var(--card-border); margin: 5px 0;">
         <p style="font-size:12px; color:var(--text-muted); font-weight:bold; margin-bottom:4px; font-family:'Outfit', sans-serif;"><i class='bx bx-crown'></i> ALAT ADMIN</p>
@@ -102,21 +96,19 @@
     </div>
   </div>
 
-  <!-- MODAL INFO DEVELOPER BARU -->
+  <!-- MODAL INFO DEVELOPER -->
   <div class="overlay" id="infoModal">
     <div class="modal-content dev-card-container">
       <i class='bx bx-x close-modal' onclick="closeModal('infoModal')"></i>
-      
       <div class="dev-profile">
         <div class="dev-avatar">
           <i class='bx bx-user-secret'></i>
         </div>
         <h2 class="dev-name">Saybatul Hamdi</h2>
         <p class="dev-title">
-          Hamdi Dev <i class='bx bxs-badge-check verified-badge'></i>
+          Dev <i class='bx bxs-badge-check verified-badge'></i>
         </p>
       </div>
-      
       <div class="dev-desc">
         <p><strong>Saybatul Hamdi</strong> adalah seorang <em>Vibe Coder</em>, Web Engineer, dan UI/UX Designer.</p>
         <p style="margin-top: 10px;">Platform <strong>MAGINTI ALBUM</strong> ini diciptakan sebagai galeri arsip digital eksklusif untuk mempermudah masyarakat menemukan dan menjelajahi dokumentasi visual menarik seputar Pulau Maginti.</p>
@@ -124,7 +116,6 @@
     </div>
   </div>
 
-  <!-- MODAL PROMPT LOGIN ADMIN -->
   <div class="overlay" id="promptModal" style="z-index: 3000;">
     <div class="modal-content" style="max-width: 350px; text-align: center;">
       <h3 style="margin-bottom: 16px; font-family:'Outfit', sans-serif;"><i class='bx bx-shield-quarter'></i> Masukkan Password Admin</h3>
@@ -136,7 +127,6 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI -->
   <div class="overlay" id="confirmModal" style="z-index: 4000;">
     <div class="modal-content" style="max-width: 350px; text-align: center;">
       <div style="width:50px; height:50px; background:rgba(239,68,68,0.15); color:#ef4444; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 16px;"><i class='bx bx-error-alt'></i></div>
@@ -149,7 +139,7 @@
     </div>
   </div>
 
-  <!-- MODAL TAMBAH FOTO (UPDATE: CHIP KATEGORI) -->
+  <!-- MODAL TAMBAH FOTO (MULTI UPLOAD) -->
   <div class="overlay" id="submitModal">
     <div class="modal-content">
       <i class='bx bx-x close-modal' onclick="closeModal('submitModal')"></i>
@@ -159,7 +149,7 @@
         <label class="form-label">Nama Anda (Pengaju)</label>
         <input type="text" id="subName" class="input-field" placeholder="Masukkan nama..." required autocomplete="off" />
 
-        <label class="form-label">Judul Gambar</label>
+        <label class="form-label">Judul Gambar / Album</label>
         <input type="text" id="subTitle" class="input-field" placeholder="Judul..." required autocomplete="off" />
         
         <label class="form-label">Deskripsi Singkat</label>
@@ -172,6 +162,9 @@
         <label class="form-label" style="margin-top: 10px;">Atau Buat Kategori Baru (Opsional)</label>
         <input type="text" id="subNewCategory" class="input-field" placeholder="Ketik kategori baru..." autocomplete="off" />
 
+        <label class="form-label">Link/Sumber Resmi (Opsional)</label>
+        <input type="url" id="subSource" class="input-field" placeholder="https://..." autocomplete="off" />
+
         <label class="form-label">Metode Input Gambar</label>
         <div class="toggle-group">
           <button type="button" class="toggle-btn active" id="btnTabFile"><i class='bx bx-upload'></i> Upload File</button>
@@ -179,8 +172,13 @@
         </div>
 
         <div id="inputFileContainer">
-          <input type="file" id="subFile" class="input-field" accept="image/*" />
-          <p style="font-size: 11px; color: var(--text-muted); margin-top: -10px; margin-bottom: 16px;">Gambar akan dikompres otomatis.</p>
+          <label for="subFile" class="btn-outline" style="justify-content: center; margin-bottom: 10px;"><i class='bx bx-images'></i> Pilih Foto (Bisa Lebih Dari 1)</label>
+          <input type="file" id="subFile" accept="image/*" multiple style="display: none;" />
+          
+          <!-- CAROUSEL PREVIEW -->
+          <div id="previewCarousel" class="preview-carousel" style="display: none;"></div>
+          
+          <p style="font-size: 11px; color: var(--text-muted); text-align:center; margin-bottom: 16px;">Gambar akan dikompres otomatis.</p>
         </div>
         <div id="inputUrlContainer" style="display: none;">
           <input type="url" id="subUrl" class="input-field" placeholder="https://contoh.com/gambar.jpg" autocomplete="off" />
@@ -191,53 +189,43 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT KONTEN (Khusus Admin) -->
   <div class="overlay" id="editModal">
     <div class="modal-content">
       <i class='bx bx-x close-modal' onclick="closeModal('editModal')"></i>
       <h2 style="margin-bottom: 16px;"><i class='bx bx-edit-alt'></i> Edit Konten Foto</h2>
       <form id="editForm">
         <input type="hidden" id="editDocId">
-        
         <label class="form-label">Judul Gambar</label>
         <input type="text" id="editTitle" class="input-field" required autocomplete="off" />
-        
         <label class="form-label">Deskripsi Singkat</label>
         <input type="text" id="editDesc" class="input-field" required autocomplete="off" />
-
-        <label class="form-label">Ubah Kategori (Ketik nama baru/lama)</label>
+        <label class="form-label">Ubah Kategori</label>
         <input type="text" id="editCat" class="input-field" required autocomplete="off" />
-
         <button type="submit" class="btn-primary" id="btnEditForm"><i class='bx bx-save' style="font-size: 20px;"></i> Simpan Perubahan</button>
       </form>
     </div>
   </div>
 
-  <!-- MODAL AJUAN PENDING (ADMIN) -->
   <div class="overlay" id="adminAjuanModal">
     <div class="modal-content modal-large">
       <i class='bx bx-x close-modal' onclick="closeModal('adminAjuanModal')"></i>
       <h2 style="margin-bottom: 8px;"><i class='bx bx-image-add' style="color:var(--brand);"></i> Daftar Ajuan Pending</h2>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom:16px;">Tinjau pengajuan dari user. Terima untuk menampilkan ke publik.</p>
-      
       <div class="admin-list scrollable" id="adminList"></div>
     </div>
   </div>
 
-  <!-- MODAL LOG AKTIVITAS (ADMIN) -->
   <div class="overlay" id="logModal">
     <div class="modal-content modal-large">
       <i class='bx bx-x close-modal' onclick="closeModal('logModal')"></i>
       <h2 style="margin-bottom: 8px;"><i class='bx bx-history' style="color:#10b981;"></i> Log Aktivitas Admin</h2>
       <p style="font-size: 13px; color: var(--text-muted); margin-bottom:16px;">Riwayat lengkap perubahan, moderasi, dan penghapusan data.</p>
-      
       <div class="admin-list scrollable" id="logList">
         <p style="text-align:center; padding: 20px;"><i class='bx bx-loader bx-spin'></i> Memuat log...</p>
       </div>
     </div>
   </div>
 
-  <!-- MODAL NOTIFIKASI -->
   <div class="overlay" id="notifModal">
     <div class="modal-content">
       <i class='bx bx-x close-modal' onclick="closeModal('notifModal')"></i>
@@ -246,21 +234,20 @@
     </div>
   </div>
 
-  <!-- MODAL VIEWER GAMBAR -->
+  <!-- VIEWER GAMBAR -->
   <div class="overlay" id="viewerModal">
     <div class="modal-content" style="max-width: 800px; background: transparent; border: none; box-shadow: none;">
       <i class='bx bx-x close-modal' onclick="closeModal('viewerModal')" style="color: #fff; background: rgba(0,0,0,0.5); border-radius: 50%; padding: 4px;"></i>
       
-      <!-- LOADING INDIKATOR UNTUK VIEWER -->
       <div id="viewerLoading" style="display:flex; justify-content:center; align-items:center; height: 60vh;">
          <i class='bx bx-loader bx-spin' style="font-size: 40px; color: white;"></i>
       </div>
-
       <img id="viewerImage" src="" class="viewer-img" style="display:none;" />
       
       <div id="viewerContent" style="display:none;">
         <h3 id="viewerTitle" style="text-align: center; color: white; margin-bottom: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); font-family: 'Outfit', sans-serif;"></h3>
-        <p id="viewerDesc" style="text-align: center; color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 16px;"></p>
+        <p id="viewerDesc" style="text-align: center; color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 4px;"></p>
+        <a id="viewerSource" href="#" target="_blank" style="display:none; color: #60a5fa; font-size: 13px; text-align: center; margin-bottom: 16px; text-decoration: none;"><i class='bx bx-link-external'></i> Lihat Sumber Asli</a>
         
         <div class="viewer-actions-bar">
           <button id="btnDownloadTrigger" class="btn-outline" style="background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.3); font-weight: bold;"><i class='bx bx-download' style="font-size: 20px;"></i> Download</button>
