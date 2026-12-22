@@ -1,5 +1,5 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getDocs } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
+import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBJA-HphBU3-egRvAdcYdzTB_Bf9-mnjZY",
@@ -70,6 +70,7 @@ window.showConfirm = (title, message, callback) => {
   document.getElementById('confirmTitle').innerText = title;
   document.getElementById('confirmMsg').innerText = message;
   confirmCallback = callback;
+  document.getElementById('btnConfirmAction').innerText = 'Ya, lanjutkan';
   openModal('confirmModal');
 };
 document.getElementById('btnConfirmAction').onclick = () => {
@@ -635,3 +636,25 @@ const hero = document.querySelectorAll('.hero img');
 let slide = 0;
 setInterval(() => { hero[slide].classList.remove('on'); slide = (slide + 1) % hero.length; hero[slide].classList.add('on'); }, 5000);
 document.fonts.ready.then(() => moveInk(nav.querySelector('.on')));
+
+// Impor foto lama. ID dokumen dibuat dari nama file, jadi aman diulang tanpa dobel.
+document.getElementById('btnImport').onclick = () => {
+  closeModal('menuModal');
+  showConfirm('Impor foto lama?', 'Foto dari versi lama akan dimasukkan ke galeri.', async () => {
+    try {
+      const rows = await (await fetch('foto-lama.json')).json();
+      const have = new Set(allPhotos.flatMap(p => [p.id, p.url]));
+      const batch = writeBatch(db);
+      let n = 0;
+      for (const r of rows) {
+        const id = 'lama_' + r.url.split('/').pop().replace('.', '_');
+        if (have.has(id) || have.has(r.url)) continue;
+        batch.set(doc(db, 'submissions', id), { ...r, submitterName: 'Admin System', deviceId: 'impor', description: 'Dokumentasi dari arsip lama Maginti Album.', sourceLink: '', status: 'approved', isAdmin: true, timestamp: serverTimestamp() });
+        n++;
+      }
+      await batch.commit();
+      showToast(n + ' foto diimpor.');
+    } catch (e) { showToast('Impor gagal: ' + (e.code || e.message), 'error'); }
+  });
+  document.getElementById('btnConfirmAction').innerText = 'Ya, impor';
+};
