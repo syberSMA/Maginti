@@ -98,12 +98,13 @@ function updateAdminUI() {
 updateAdminUI();
 
 window.triggerAdminLogin = () => { closeModal('menuModal'); document.getElementById('promptInput').value = ""; openModal('promptModal'); };
-document.getElementById('btnPromptSubmit').onclick = async () => {
+document.getElementById('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
   const input = document.getElementById('promptInput');
   try {
-    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, input.value);
+    await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), input.value);
     input.value = ''; closeModal('promptModal'); showToast('Berhasil masuk Mode Admin.');
-  } catch (e) { showToast('Login gagal. Cek password atau koneksi.', 'error'); }
+  } catch (e) { showToast('Email atau kata sandi salah, atau koneksi bermasalah.', 'error'); }
 };
 window.logoutAdmin = () => {
   showConfirm("Keluar Mode Admin?", "Hak akses akan dicabut dan kembali ke tampilan user biasa.", () => {
@@ -128,13 +129,13 @@ window.openLogAktivitas = async () => {
       const l = docSnap.data();
       const time = l.timestamp ? l.timestamp.toDate().toLocaleString('id-ID') : 'Baru saja';
       list.innerHTML += `
-        <div class="admin-item" style="display:block; padding:12px; border-left:4px solid var(--brand);">
-          <p style="font-size:12px; font-weight:bold; color:var(--brand); margin-bottom:2px;">[${l.action.toUpperCase()}]</p>
+        <div class="admin-item" style="display:block; padding:12px; border-left:4px solid currentColor;">
+          <p style="font-size:12px; font-weight:bold; color:currentColor; margin-bottom:2px;">[${l.action.toUpperCase()}]</p>
           <p style="font-size:14px; margin-bottom:4px;">${esc(l.detail)}</p>
           <span style="font-size:11px; color:var(--text-muted);">${time} - Oleh: ${esc(l.adminName)}</span>
         </div>`;
     });
-  } catch(e) { list.innerHTML = '<p style="color:#ef4444; font-size:14px; text-align:center;">Gagal memuat data log.</p>'; }
+  } catch(e) { list.innerHTML = '<p style="color:currentColor; font-size:14px; text-align:center;">Gagal memuat data log.</p>'; }
 };
 
 // ==========================================
@@ -195,7 +196,9 @@ function listenPhotos() {
     }
     isInitialLoad = false;
   }
-  }, () => showToast('Gagal memuat galeri.', 'error'));
+  }, err => {
+    document.getElementById('galleryContainer').innerHTML = `<p class="empty">${err.code === 'permission-denied' ? 'Database menolak akses. Publish Firestore Rules di Firebase Console.' : 'Galeri gagal dimuat (' + err.code + ').'}</p>`;
+  });
 }
 onAuthStateChanged(auth, user => {
   isAdmin = user?.email === ADMIN_EMAIL;
@@ -209,7 +212,7 @@ onSnapshot(qNotif, (snapshot) => {
   snapshot.forEach(docSnap => {
     hasData = true; const n = docSnap.data(); if(!n.read) unreadCount++;
     list.innerHTML += `
-      <div class="admin-item" style="display:block; padding:16px; border-left: 4px solid ${n.status === 'approved' ? '#10b981' : '#ef4444'};">
+      <div class="admin-item" style="display:block; padding:16px; border-left: 4px solid ${n.status === 'approved' ? 'currentColor' : 'currentColor'};">
         <p style="font-size:14px; margin-bottom:4px; font-weight: ${n.read ? 'normal' : 'bold'};">${esc(n.message)}</p>
         <span style="font-size:11px; color:var(--text-muted);">${n.timestamp ? n.timestamp.toDate().toLocaleString('id-ID') : 'Baru saja'}</span>
       </div>`;
@@ -393,10 +396,10 @@ document.getElementById('btnAddPhoto').onclick = () => {
   const limitTxt = document.getElementById('limitTextUpload');
   if(isAdmin) {
     limitTxt.innerText = "(Mode Admin Aktif: Foto akan langsung dipublish tanpa pending)";
-    limitTxt.style.color = "#10b981";
+    limitTxt.style.color = "currentColor";
   } else {
     limitTxt.innerText = `(Limit: Maksimal 3 upload per hari. Tersisa ${Math.max(0, 3 - userUploadsToday)} kuota)`;
-    limitTxt.style.color = "#ef4444";
+    limitTxt.style.color = "currentColor";
   }
 
   populateCategoryGrid();
@@ -548,7 +551,8 @@ window.openViewer = (data) => {
   viewerImg.onload = () => {
     loading.style.display = 'none'; viewerImg.style.display = 'block'; contentWrap.style.display = 'block';
   };
-  viewerImg.src = data.url;
+  viewerImg.onerror = () => { viewerImg.onerror = null; viewerImg.src = data.url; };
+  viewerImg.src = window.getOptimizedUrl(data.url).replace('w=400', 'w=1600');
 
   document.getElementById('viewerTitle').innerText = data.title;
   
@@ -626,3 +630,8 @@ nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => moveInk
 addEventListener('resize', () => moveInk(nav.querySelector('.on')));
 moveInk(nav.querySelector('.on'));
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+const hero = document.querySelectorAll('.hero img');
+let slide = 0;
+setInterval(() => { hero[slide].classList.remove('on'); slide = (slide + 1) % hero.length; hero[slide].classList.add('on'); }, 5000);
+document.fonts.ready.then(() => moveInk(nav.querySelector('.on')));
