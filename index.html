@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
   
   <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-  <link rel="stylesheet" href="style.css?v=4">
+  <link rel="stylesheet" href="style.css?v=5">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
@@ -51,11 +51,12 @@
       <div class="gallery" id="galleryContainer">
         <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;"><i class='bx bx-loader bx-spin'></i> Memuat galeri...</p>
       </div>
-    </div>
+    
 
     </main></div>
-      <section class="creator reveal"><h2>Pembuat website</h2><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><a href="tentang.html">Baca profil lengkap</a></section>
+      <section class="creator reveal"><img class="avatar" src="/avatar.png" alt="Foto profil Saybatul Hamdi"><h2>Pembuat website</h2><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><a href="tentang.html">Baca profil lengkap</a></section>
       <footer><p>© 2026 Saybatul Hamdi. Sumber: maginti-album.web.id</p><a href="tentang.html">Siapa Saybatul Hamdi?</a></footer>
+    </div>
   </div>
 
   <!-- MODAL MENU UTAMA -->
@@ -96,21 +97,6 @@
     </div>
   </div>
 
-  <!-- MODAL INFO DEVELOPER -->
-  <div class="overlay" id="infoModal">
-    <div class="modal-content dev-card-container">
-      <i class='bx bx-x close-modal' onclick="closeModal('infoModal')"></i>
-      <div class="dev-profile">
-        <div class="dev-avatar">
-          <i class='bx bx-user-secret'></i>
-        </div>
-        <h2 class="dev-name">Saybatul Hamdi</h2>
-        <p class="dev-title">Web developer</p>
-      </div>
-      <div class="dev-desc"><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><a href="tentang.html">Profil lengkap</a></div>
-    </div>
-  </div>
-
   <div class="overlay" id="promptModal"><div class="modal-content login">
     <i class='bx bx-x close-modal' onclick="closeModal('promptModal')"></i>
     <h2>Masuk pengelola</h2><p class="meta">Khusus pengelola arsip Maginti Album.</p>
@@ -118,7 +104,7 @@
       <label class="form-label" for="loginEmail">Email</label><input type="email" id="loginEmail" class="input-field" autocomplete="username" placeholder="nama@domain.com">
       <label class="form-label" for="promptInput">Kata sandi</label><input type="password" id="promptInput" class="input-field" autocomplete="current-password">
       <label class="show"><input type="checkbox" onchange="promptInput.type=this.checked?'text':'password'"> Tampilkan kata sandi</label>
-      <button type="submit" class="btn-primary" id="btnPromptSubmit">Masuk</button>
+      <button type="submit" class="btn-primary" id="btnPromptSubmit">Masuk</button><p id="loginError" role="alert"></p>
     </form></div></div>
 
   <div class="overlay" id="confirmModal" style="z-index: 4000;">
@@ -206,6 +192,6 @@
 <div class="viewer-actions-bar"><button id="btnDownloadTrigger" class="btn-outline"><i class='bx bx-download'></i> Download</button><button class="btn-primary" id="btnShare"><i class='bx bxl-whatsapp'></i> Bagikan via WA</button></div></div>
 </article></div>
 
-  <script type="module" src="script.js"></script>
+  <script type="module" src="script.js?v=5"></script>
 </body>
 </html>

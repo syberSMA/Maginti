@@ -62,7 +62,7 @@ window.showToast = (msg, type = "success") => {
 
 window.openModal = (id) => { document.getElementById(id).classList.add('active'); document.body.classList.add('no-scroll'); }
 window.closeModal = (id) => { document.getElementById(id).classList.remove('active'); document.body.classList.remove('no-scroll'); }
-window.openInfo = () => { closeModal('menuModal'); openModal('infoModal'); }
+window.openInfo = () => { location.href = 'tentang.html'; };
 
 // KONFIRMASI CUSTOM
 let confirmCallback = null;
@@ -101,11 +101,13 @@ updateAdminUI();
 window.triggerAdminLogin = () => { closeModal('menuModal'); document.getElementById('promptInput').value = ""; openModal('promptModal'); };
 document.getElementById('loginForm').onsubmit = async (e) => {
   e.preventDefault();
+  document.getElementById('loginError').innerText = '';
   const input = document.getElementById('promptInput');
   try {
     await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value.trim(), input.value);
     input.value = ''; closeModal('promptModal'); showToast('Berhasil masuk Mode Admin.');
-  } catch (e) { showToast('Email atau kata sandi salah, atau koneksi bermasalah.', 'error'); }
+  } catch (e) { const arti = { 'auth/invalid-credential': 'Email atau kata sandi salah.', 'auth/operation-not-allowed': 'Email/Password belum diaktifkan di Authentication.', 'auth/configuration-not-found': 'Authentication belum diaktifkan.', 'auth/too-many-requests': 'Terlalu sering mencoba. Tunggu beberapa menit.', 'auth/network-request-failed': 'Koneksi ke Firebase gagal.' };
+    document.getElementById('loginError').innerText = (arti[e.code] || 'Login gagal.') + ' Kode: ' + (e.code || e.message); }
 };
 window.logoutAdmin = () => {
   showConfirm("Keluar Mode Admin?", "Hak akses akan dicabut dan kembali ke tampilan user biasa.", () => {
@@ -198,7 +200,7 @@ function listenPhotos() {
     isInitialLoad = false;
   }
   }, err => {
-    document.getElementById('galleryContainer').innerHTML = `<p class="empty">${err.code === 'permission-denied' ? 'Database menolak akses. Publish Firestore Rules di Firebase Console.' : 'Galeri gagal dimuat (' + err.code + ').'}</p>`;
+    document.getElementById('galleryContainer').innerHTML = `<p class="empty">Galeri gagal dimuat.<br>Mode: ${isAdmin ? 'pengelola' : 'publik'}. Proyek: ${firebaseConfig.projectId}.<br>${esc(err.code)}: ${esc(err.message)}</p>`;
   });
 }
 onAuthStateChanged(auth, user => {
