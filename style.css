@@ -49,3 +49,14 @@ summary{cursor:pointer;margin-bottom:12px}.formnav,.viewer-actions-bar{display:f
 @media(min-width:800px){.gallery{grid-template-columns:repeat(3,1fr);gap:40px 24px}.card,.card.lead{display:block;padding:0;border:0}.card.lead{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;align-items:end;grid-column:1/-1}.card .img-wrapper{aspect-ratio:4/3;margin-bottom:12px}.cols.on{display:grid;grid-template-columns:1fr 1fr;gap:18px}.admin-card-actions{top:8px}}
 @media(max-width:799px){body{padding-bottom:96px}.mainnav{position:fixed;top:auto;bottom:calc(12px + env(safe-area-inset-bottom));left:12px;right:12px;width:auto;margin:0}.mainnav a,.mainnav button{flex:1;flex-direction:column;gap:0;padding:6px 0;font-size:10px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+/* banner tampil utuh, judul di bawah gambar */
+.hero{display:grid;height:auto;background:none;border-radius:0;overflow:visible}
+.hero img{position:static;grid-area:1/1;width:100%;height:auto;align-self:center;border-radius:16px;border:1px solid #333}
+.hero img.on{opacity:1}
+.hero div{position:static;grid-area:2/1;padding:18px 2px 0;background:none}
+/* garis kartu */
+.gallery{gap:16px}
+.card,.card.lead{padding:12px;border:1px solid #363636;border-radius:18px}
+.card:hover{border-color:#777}
+.search-box{border-color:#2e2e2e}
+.modal-content,.mainnav{border:1px solid #303030}
