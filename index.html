@@ -3,14 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MAGINTI ALBUM</title>
+  <title>Maginti Album | Arsip Foto Pulau Maginti</title>
+<meta name="description" content="Galeri arsip foto Pulau Maginti, dibuat oleh Saybatul Hamdi.">
+<link rel="canonical" href="https://maginti-album.web.id/">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
   
   <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
   <link rel="stylesheet" href="style.css">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link rel="apple-touch-icon" href="/favicon.png">
 </head>
 <body>
 
@@ -20,28 +25,17 @@
   </div>
 
   <div id="mainApp">
-    <div class="corner-controls">
-      <button class="icon-btn" id="btnTheme" title="Ganti Tema"><i class='bx bx-moon'></i></button>
-      <button class="icon-btn" id="btnNotif" title="Notifikasi" style="position: relative;">
-        <i class='bx bx-bell'></i><span class="notif-badge" id="notifBadge"></span>
-      </button>
-      <button class="icon-btn" id="btnMenu" title="Menu"><i class='bx bx-menu'></i></button>
-    </div>
-
-    <div class="container">
-      <header class="header">
-        <img src="https://files.catbox.moe/8xa1ha.png" alt="Logo" />
-        <div class="header-text-wrap">
-          <h1>MAGINTI ALBUM <span id="adminBadge" class="badge badge-dev" style="display:none; font-size:11px; margin-left:6px; vertical-align:middle; padding:2px 6px;"><i class='bx bx-shield-quarter'></i> Mode Admin</span></h1>
-          <p style="font-family: 'Inter', sans-serif;">Galeri Digital Pulau Maginti</p>
-        </div>
-      </header>
-
-      <section class="banner-container">
-        <div class="banner-slide active"><img src="https://files.catbox.moe/jcud5a.png" alt="Banner 1" /></div>
-        <div class="banner-slide"><img src="https://files.catbox.moe/reqrry.png" alt="Banner 2" /></div>
-      </section>
-
+    <div class="mast"><img src="/logo.png" alt="Logo Maginti Album"><div><h1>Maginti Album</h1><p>Arsip foto Pulau Maginti</p></div><span id="adminBadge" class="badge" style="display:none">Mode Admin</span></div>
+    <nav class="mainnav" id="mainNav">
+      <a href="#top" class="on"><i class='bx bx-home'></i>Beranda</a>
+      <a href="#arsip"><i class='bx bx-news'></i>Arsip</a>
+      <button id="btnAddPhoto"><i class='bx bx-plus'></i>Unggah</button>
+      <button id="btnNotif"><i class='bx bx-bell'></i>Notifikasi<span class="notif-badge" id="notifBadge"></span></button>
+      <button id="btnMenu"><i class='bx bx-menu'></i>Menu</button>
+      <span class="ink"></span>
+    </nav>
+    <div class="container" id="top">
+      <div class="layout" id="arsip"><aside>
       <div class="search-container">
         <i class='bx bx-search search-icon'></i>
         <input type="text" id="searchInput" class="search-box" placeholder="Cari foto, kategori, atau nama..." autocomplete="off" />
@@ -51,12 +45,15 @@
         <button class="cat-btn active" data-cat="all"><i class='bx bx-grid-alt'></i> SEMUA</button>
       </div>
 
+      </aside><main>
       <div class="gallery" id="galleryContainer">
         <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;"><i class='bx bx-loader bx-spin'></i> Memuat galeri...</p>
       </div>
     </div>
 
-    <div class="fab" id="btnAddPhoto" title="Ajukan Foto Baru"><i class='bx bx-plus'></i></div>
+    </main></div>
+      <section class="creator reveal"><h2>Pembuat website</h2><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><a href="tentang.html">Baca profil lengkap</a></section>
+      <footer><p>© 2026 Saybatul Hamdi. Sumber: maginti-album.web.id</p><a href="tentang.html">Siapa Saybatul Hamdi?</a></footer>
   </div>
 
   <!-- MODAL MENU UTAMA -->
@@ -105,14 +102,9 @@
           <i class='bx bx-user-secret'></i>
         </div>
         <h2 class="dev-name">Saybatul Hamdi</h2>
-        <p class="dev-title">
-          Dev <i class='bx bxs-badge-check verified-badge'></i>
-        </p>
+        <p class="dev-title">Web developer</p>
       </div>
-      <div class="dev-desc">
-        <p><strong>Saybatul Hamdi</strong> adalah seorang <em>Vibe Coder</em>, Web Engineer, dan UI/UX Designer.</p>
-        <p style="margin-top: 10px;">Platform <strong>MAGINTI ALBUM</strong> ini diciptakan sebagai galeri arsip digital eksklusif untuk mempermudah masyarakat menemukan dan menjelajahi dokumentasi visual menarik seputar Pulau Maginti.</p>
-      </div>
+      <div class="dev-desc"><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><a href="tentang.html">Profil lengkap</a></div>
     </div>
   </div>
 
@@ -140,54 +132,23 @@
   </div>
 
   <!-- MODAL TAMBAH FOTO (MULTI UPLOAD) -->
-  <div class="overlay" id="submitModal">
-    <div class="modal-content">
-      <i class='bx bx-x close-modal' onclick="closeModal('submitModal')"></i>
-      <h2 style="margin-bottom: 8px;">Ajukan Foto Baru</h2>
-      <p id="limitTextUpload" style="font-size: 12px; color: #ef4444; margin-bottom: 16px; font-weight: 600;">(Limit: Maksimal 3 upload per hari)</p>
-      <form id="submitForm">
-        <label class="form-label">Nama Anda (Pengaju)</label>
-        <input type="text" id="subName" class="input-field" placeholder="Masukkan nama..." required autocomplete="off" />
-
-        <label class="form-label">Judul Gambar / Album</label>
-        <input type="text" id="subTitle" class="input-field" placeholder="Judul..." required autocomplete="off" />
-        
-        <label class="form-label">Deskripsi Singkat</label>
-        <input type="text" id="subDesc" class="input-field" placeholder="Deskripsi foto..." required autocomplete="off" />
-
-        <label class="form-label">Pilih Kategori Utama</label>
-        <div class="cat-grid-selector" id="catGridSelector"></div>
-        <input type="hidden" id="subCategory" value="" />
-        
-        <label class="form-label" style="margin-top: 10px;">Atau Buat Kategori Baru (Opsional)</label>
-        <input type="text" id="subNewCategory" class="input-field" placeholder="Ketik kategori baru..." autocomplete="off" />
-
-        <label class="form-label">Link/Sumber Resmi (Opsional)</label>
-        <input type="url" id="subSource" class="input-field" placeholder="https://..." autocomplete="off" />
-
-        <label class="form-label">Metode Input Gambar</label>
-        <div class="toggle-group">
-          <button type="button" class="toggle-btn active" id="btnTabFile"><i class='bx bx-upload'></i> Upload File</button>
-          <button type="button" class="toggle-btn" id="btnTabUrl"><i class='bx bx-link'></i> Link URL</button>
-        </div>
-
-        <div id="inputFileContainer">
-          <label for="subFile" class="btn-outline" style="justify-content: center; margin-bottom: 10px;"><i class='bx bx-images'></i> Pilih Foto (Bisa Lebih Dari 1)</label>
-          <input type="file" id="subFile" accept="image/*" multiple style="display: none;" />
-          
-          <!-- CAROUSEL PREVIEW -->
-          <div id="previewCarousel" class="preview-carousel" style="display: none;"></div>
-          
-          <p style="font-size: 11px; color: var(--text-muted); text-align:center; margin-bottom: 16px;">Gambar akan dikompres otomatis.</p>
-        </div>
-        <div id="inputUrlContainer" style="display: none;">
-          <input type="url" id="subUrl" class="input-field" placeholder="https://contoh.com/gambar.jpg" autocomplete="off" />
-        </div>
-
-        <button type="submit" class="btn-primary" id="btnSubmitForm"><i class='bx bx-cloud-upload' style="font-size: 20px;"></i> Ajukan Foto</button>
-      </form>
-    </div>
-  </div>
+  <div class="overlay" id="submitModal"><div class="modal-content sheet">
+<i class='bx bx-x close-modal' onclick="closeModal('submitModal')"></i>
+<h2>Ajukan foto</h2><p id="limitTextUpload"></p>
+<ol class="steps"><li>Foto</li><li>Detail</li><li>Kategori</li></ol>
+<form id="submitForm" novalidate>
+<div class="step">
+ <div class="toggle-group"><button type="button" class="toggle-btn active" id="btnTabFile">Upload file</button><button type="button" class="toggle-btn" id="btnTabUrl">Link URL</button></div>
+ <div id="inputFileContainer"><label for="subFile" class="drop" id="drop"><i class='bx bx-image-add'></i>Pilih atau seret foto ke sini</label><input type="file" id="subFile" accept="image/*" multiple hidden><div id="previewCarousel" class="preview-carousel" style="display:none"></div></div>
+ <div id="inputUrlContainer" style="display:none"><label class="form-label" for="subUrl">Link gambar</label><input type="url" id="subUrl" maxlength="500" class="input-field" placeholder="https://..." autocomplete="off"></div>
+</div>
+<div class="step cols">
+ <div><label class="form-label" for="subName">Nama pengirim</label><input type="text" id="subName" maxlength="60" class="input-field" placeholder="Nama Anda" autocomplete="off"><label class="form-label" for="subTitle">Judul</label><input type="text" id="subTitle" maxlength="120" class="input-field" placeholder="Judul foto" autocomplete="off"><details><summary>Tambah link sumber</summary><label class="form-label" for="subSource">Link sumber</label><input type="url" id="subSource" maxlength="500" class="input-field" placeholder="https://..." autocomplete="off"></details></div>
+ <div><label class="form-label" for="subDesc">Deskripsi lengkap</label><textarea id="subDesc" maxlength="5000" class="input-field" rows="8" placeholder="Ceritakan kejadian, tempat, dan waktunya"></textarea></div>
+</div>
+<div class="step"><div class="cat-grid-selector" id="catGridSelector"></div><input type="hidden" id="subCategory"><label class="form-label" for="subNewCategory">Atau kategori baru</label><input type="text" id="subNewCategory" maxlength="60" class="input-field" placeholder="Nama kategori" autocomplete="off"></div>
+<div class="formnav"><button type="button" class="btn-outline" id="btnBack">Kembali</button><button type="button" class="btn-primary" id="btnNext">Lanjut</button><button type="submit" class="btn-primary" id="btnSubmitForm">Ajukan Foto</button></div>
+</form></div></div>
 
   <div class="overlay" id="editModal">
     <div class="modal-content">
@@ -196,11 +157,11 @@
       <form id="editForm">
         <input type="hidden" id="editDocId">
         <label class="form-label">Judul Gambar</label>
-        <input type="text" id="editTitle" class="input-field" required autocomplete="off" />
+        <input type="text" id="editTitle" maxlength="120" class="input-field" required autocomplete="off" />
         <label class="form-label">Deskripsi Singkat</label>
-        <input type="text" id="editDesc" class="input-field" required autocomplete="off" />
+        <textarea id="editDesc" maxlength="5000" class="input-field" rows="7" required></textarea>
         <label class="form-label">Ubah Kategori</label>
-        <input type="text" id="editCat" class="input-field" required autocomplete="off" />
+        <input type="text" id="editCat" maxlength="60" class="input-field" required autocomplete="off" />
         <button type="submit" class="btn-primary" id="btnEditForm"><i class='bx bx-save' style="font-size: 20px;"></i> Simpan Perubahan</button>
       </form>
     </div>
@@ -234,28 +195,14 @@
     </div>
   </div>
 
-  <!-- VIEWER GAMBAR -->
-  <div class="overlay" id="viewerModal">
-    <div class="modal-content" style="max-width: 800px; background: transparent; border: none; box-shadow: none;">
-      <i class='bx bx-x close-modal' onclick="closeModal('viewerModal')" style="color: #fff; background: rgba(0,0,0,0.5); border-radius: 50%; padding: 4px;"></i>
-      
-      <div id="viewerLoading" style="display:flex; justify-content:center; align-items:center; height: 60vh;">
-         <i class='bx bx-loader bx-spin' style="font-size: 40px; color: white;"></i>
-      </div>
-      <img id="viewerImage" src="" class="viewer-img" style="display:none;" />
-      
-      <div id="viewerContent" style="display:none;">
-        <h3 id="viewerTitle" style="text-align: center; color: white; margin-bottom: 4px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); font-family: 'Outfit', sans-serif;"></h3>
-        <p id="viewerDesc" style="text-align: center; color: rgba(255,255,255,0.8); font-size: 14px; margin-bottom: 4px;"></p>
-        <a id="viewerSource" href="#" target="_blank" style="display:none; color: #60a5fa; font-size: 13px; text-align: center; margin-bottom: 16px; text-decoration: none;"><i class='bx bx-link-external'></i> Lihat Sumber Asli</a>
-        
-        <div class="viewer-actions-bar">
-          <button id="btnDownloadTrigger" class="btn-outline" style="background: rgba(255,255,255,0.15); color: white; border-color: rgba(255,255,255,0.3); font-weight: bold;"><i class='bx bx-download' style="font-size: 20px;"></i> Download</button>
-          <button class="btn-outline" id="btnShare" style="background: #10b981; color: white; border: none; font-weight: bold;"><i class='bx bxl-whatsapp' style="font-size: 20px;"></i> Bagikan via WA</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  <div class="overlay" id="viewerModal"><article class="modal-content reader">
+<i class='bx bx-x close-modal' onclick="closeModal('viewerModal')"></i>
+<div id="viewerLoading"><i class='bx bx-loader bx-spin'></i></div>
+<img id="viewerImage" class="viewer-img" alt="">
+<div id="viewerContent"><p id="viewerKicker" class="meta"></p><h2 id="viewerTitle"></h2><p id="viewerDesc"></p>
+<a id="viewerSource" target="_blank" rel="noopener" style="display:none">Lihat sumber asli</a><p id="viewerCredit" class="meta"></p>
+<div class="viewer-actions-bar"><button id="btnDownloadTrigger" class="btn-outline"><i class='bx bx-download'></i> Download</button><button class="btn-primary" id="btnShare"><i class='bx bxl-whatsapp'></i> Bagikan via WA</button></div></div>
+</article></div>
 
   <script type="module" src="script.js"></script>
 </body>

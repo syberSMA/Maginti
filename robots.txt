@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://maginti-album.web.id/sitemap.xml

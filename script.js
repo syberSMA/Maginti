@@ -10,8 +10,12 @@ const firebaseConfig = {
   appId: "1:87938401504:web:9da3e9ca0eaf1f6ad27c85"
 };
 
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
+const ADMIN_EMAIL = "admin@maginti-album.web.id";
+
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
 // ==========================================
 // STATE GLOBAL & ICONS
@@ -42,7 +46,8 @@ function getCategoryIcon(catName) {
   return "bx-category"; // Default icon
 }
 
-let isAdmin = localStorage.getItem('maginti_admin') === 'true';
+let isAdmin = false;
+localStorage.removeItem('maginti_admin');
 
 // ==========================================
 // CUSTOM UI CONTROLLERS
@@ -93,15 +98,16 @@ function updateAdminUI() {
 updateAdminUI();
 
 window.triggerAdminLogin = () => { closeModal('menuModal'); document.getElementById('promptInput').value = ""; openModal('promptModal'); };
-document.getElementById('btnPromptSubmit').onclick = () => {
-  const pwd = document.getElementById('promptInput').value;
-  if(pwd === "admin123") { 
-    isAdmin = true; localStorage.setItem('maginti_admin', 'true'); updateAdminUI(); renderGallery(); showToast("Berhasil masuk Mode Admin!", "success"); closeModal('promptModal');
-  } else { showToast("Password Salah!", "error"); }
+document.getElementById('btnPromptSubmit').onclick = async () => {
+  const input = document.getElementById('promptInput');
+  try {
+    await signInWithEmailAndPassword(auth, ADMIN_EMAIL, input.value);
+    input.value = ''; closeModal('promptModal'); showToast('Berhasil masuk Mode Admin.');
+  } catch (e) { showToast('Login gagal. Cek password atau koneksi.', 'error'); }
 };
 window.logoutAdmin = () => {
   showConfirm("Keluar Mode Admin?", "Hak akses akan dicabut dan kembali ke tampilan user biasa.", () => {
-    isAdmin = false; localStorage.removeItem('maginti_admin'); updateAdminUI(); renderGallery(); showToast("Berhasil keluar dari Mode Admin.", "success"); closeModal('menuModal');
+    signOut(auth); showToast("Berhasil keluar dari Mode Admin.", "success"); closeModal('menuModal');
   });
 };
 
@@ -124,8 +130,8 @@ window.openLogAktivitas = async () => {
       list.innerHTML += `
         <div class="admin-item" style="display:block; padding:12px; border-left:4px solid var(--brand);">
           <p style="font-size:12px; font-weight:bold; color:var(--brand); margin-bottom:2px;">[${l.action.toUpperCase()}]</p>
-          <p style="font-size:14px; margin-bottom:4px;">${l.detail}</p>
-          <span style="font-size:11px; color:var(--text-muted);">${time} - Oleh: ${l.adminName}</span>
+          <p style="font-size:14px; margin-bottom:4px;">${esc(l.detail)}</p>
+          <span style="font-size:11px; color:var(--text-muted);">${time} - Oleh: ${esc(l.adminName)}</span>
         </div>`;
     });
   } catch(e) { list.innerHTML = '<p style="color:#ef4444; font-size:14px; text-align:center;">Gagal memuat data log.</p>'; }
@@ -158,23 +164,24 @@ window.handleImgError = (img, rawUrl) => {
 document.getElementById('btnMenu').onclick = () => openModal('menuModal');
 document.getElementById('btnNotif').onclick = () => { openModal('notifModal'); document.getElementById('notifBadge').style.display = 'none'; }
 
-let currentSlide = 0; const slides = document.querySelectorAll('.banner-slide');
-setInterval(() => { slides[currentSlide].classList.remove('active'); currentSlide = (currentSlide + 1) % slides.length; slides[currentSlide].classList.add('active'); }, 4500);
-
-if (localStorage.getItem('maginti_theme') === 'light') document.body.classList.add('light-mode');
-document.getElementById('btnTheme').onclick = () => {
-  document.body.classList.toggle('light-mode'); localStorage.setItem('maginti_theme', document.body.classList.contains('light-mode') ? 'light' : 'dark');
-};
-
 // ==========================================
 // FIRESTORE LISTENER (GALERI & SHARE LINK)
 // ==========================================
 let isInitialLoad = true;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const fmt = p => p.timestamp ? p.timestamp.toDate().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'}) : 'Baru saja';
+const seen = new Set();
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }));
 
-const qPhotos = query(collection(db, "submissions"), orderBy("timestamp", "desc"));
-onSnapshot(qPhotos, (snapshot) => {
+let stopPhotos;
+function listenPhotos() {
+  stopPhotos?.();
+  // Pengunjung hanya boleh membaca foto approved; admin membaca semua
+  const q = isAdmin ? query(collection(db, "submissions"), orderBy("timestamp", "desc")) : query(collection(db, "submissions"), where("status", "==", "approved"));
+  stopPhotos = onSnapshot(q, (snapshot) => {
   allPhotos = [];
   snapshot.forEach(doc => allPhotos.push({ id: doc.id, ...doc.data() }));
+  allPhotos.sort((a, b) => (b.timestamp?.seconds ?? 9e12) - (a.timestamp?.seconds ?? 9e12));
   renderGallery(); 
   if(document.getElementById('adminAjuanModal').classList.contains('active')) renderAdminDashboard();
 
@@ -188,6 +195,11 @@ onSnapshot(qPhotos, (snapshot) => {
     }
     isInitialLoad = false;
   }
+  }, () => showToast('Gagal memuat galeri.', 'error'));
+}
+onAuthStateChanged(auth, user => {
+  isAdmin = user?.email === ADMIN_EMAIL;
+  updateAdminUI(); listenPhotos();
 });
 
 const qNotif = query(collection(db, "notifications"), where("deviceId", "==", deviceId));
@@ -198,7 +210,7 @@ onSnapshot(qNotif, (snapshot) => {
     hasData = true; const n = docSnap.data(); if(!n.read) unreadCount++;
     list.innerHTML += `
       <div class="admin-item" style="display:block; padding:16px; border-left: 4px solid ${n.status === 'approved' ? '#10b981' : '#ef4444'};">
-        <p style="font-size:14px; margin-bottom:4px; font-weight: ${n.read ? 'normal' : 'bold'};">${n.message}</p>
+        <p style="font-size:14px; margin-bottom:4px; font-weight: ${n.read ? 'normal' : 'bold'};">${esc(n.message)}</p>
         <span style="font-size:11px; color:var(--text-muted);">${n.timestamp ? n.timestamp.toDate().toLocaleString('id-ID') : 'Baru saja'}</span>
       </div>`;
   });
@@ -227,7 +239,7 @@ function renderGallery() {
   uniqueCats.forEach(cat => {
     const icon = getCategoryIcon(cat);
     const isActive = currentCategory === cat ? 'active' : '';
-    catNav.innerHTML += `<button class="cat-btn ${isActive}" data-cat="${cat}"><i class='bx ${icon}'></i> ${cat}</button>`;
+    catNav.innerHTML += `<button class="cat-btn ${isActive}" data-cat="${esc(cat)}"><i class='bx ${icon}'></i> ${esc(cat)}</button>`;
   });
 
   document.querySelectorAll('.cat-btn').forEach(btn => {
@@ -245,42 +257,21 @@ function renderGallery() {
   if(filtered.length === 0) {
     gallery.innerHTML = '<p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;"><i class="bx bx-search-alt" style="font-size:30px; margin-bottom:10px; display:block;"></i> Tidak ada hasil pencarian.</p>';
   } else {
-    filtered.forEach(p => {
-      const card = document.createElement('div');
-      card.className = 'card';
-      
-      let badgeHtml = '';
-      if (p.isAdmin || p.submitterName.toLowerCase() === 'admin system' || p.submitterName.toLowerCase() === 'dev upload') {
-        badgeHtml = `<span class="badge badge-dev"><i class='bx bx-user-secret'></i> By Dev <i class='bx bxs-badge-check' style="color:#3b82f6; font-size:14px; margin-left:2px;"></i></span>`;
-      } else {
-        badgeHtml = `<span class="badge badge-user"><i class='bx bxs-user'></i> By: ${p.submitterName}</span>`;
-      }
-
-      let adminTools = '';
-      if(isAdmin) {
-        adminTools = `
-        <div class="admin-card-actions">
-          <button class="admin-act-btn btn-edit" onclick="event.stopPropagation(); window.openEditModal('${p.id}')" title="Edit Konten"><i class='bx bx-edit-alt'></i></button>
-          <button class="admin-act-btn btn-del" onclick="event.stopPropagation(); window.triggerDelete('${p.id}', '${p.title}')" title="Hapus Foto"><i class='bx bx-trash'></i></button>
-        </div>`;
-      }
-
-      card.innerHTML = `
-        ${adminTools}
-        <div class="img-wrapper skeleton">
-          <img src="${window.getOptimizedUrl(p.url)}" loading="lazy" decoding="async" alt="${p.title}" 
-               onload="this.parentElement.classList.remove('skeleton'); this.classList.add('loaded');"
-               onerror="window.handleImgError(this, '${p.url}')">
-        </div>
-        <div class="card-body">
-          <div class="card-title">${p.title}</div>
-          <div class="badge-container">
-            <span class="badge-cat">${p.category}</span>
-            ${badgeHtml}
-          </div>
-        </div>`;
+    filtered.forEach((p, i) => {
+      const card = document.createElement('article');
+      card.className = 'card' + (i === 0 ? ' lead' : '');
+      if (!seen.has(p.id)) { card.classList.add('reveal'); card.style.transitionDelay = (i % 3) * 90 + 'ms'; seen.add(p.id); }
+      const by = p.isAdmin ? 'Dev' : p.submitterName;
+      const tools = isAdmin ? `<div class="admin-card-actions"><button class="admin-act-btn btn-edit" title="Edit"><i class='bx bx-edit-alt'></i></button><button class="admin-act-btn btn-del" title="Hapus"><i class='bx bx-trash'></i></button></div>` : '';
+      card.innerHTML = `${tools}<div class="img-wrapper skeleton"><img src="${esc(window.getOptimizedUrl(p.url).replace('w=400','w=900'))}" data-raw="${esc(p.url)}" loading="lazy" alt="${esc(p.title)}" onload="this.parentElement.classList.remove('skeleton');this.classList.add('loaded')" onerror="window.handleImgError(this,this.dataset.raw)"></div>
+        <div class="card-body"><p class="meta">${esc(p.category)}</p><h3>${esc(p.title)}</h3><p class="excerpt">${esc(p.description)}</p><p class="meta">Foto: ${esc(by)} | Arsip: maginti-album.web.id</p><p class="meta">${fmt(p)}</p></div>`;
       card.onclick = () => window.openViewer(p);
+      if (isAdmin) {
+        card.querySelector('.btn-edit').onclick = e => { e.stopPropagation(); window.openEditModal(p.id); };
+        card.querySelector('.btn-del').onclick = e => { e.stopPropagation(); window.triggerDelete(p.id); };
+      }
       gallery.appendChild(card);
+      if (card.classList.contains('reveal')) io.observe(card);
     });
   }
 }
@@ -289,7 +280,8 @@ document.getElementById('searchInput').oninput = renderGallery;
 // ==========================================
 // EDIT & DELETE (MODE ADMIN)
 // ==========================================
-window.triggerDelete = (docId, title) => {
+window.triggerDelete = (docId) => {
+  const title = allPhotos.find(p => p.id === docId)?.title || '';
   showConfirm("Hapus Konten?", `Lu yakin mau menghapus foto "${title}" dari galeri? Aksi ini permanen.`, async () => {
     try {
       await deleteDoc(doc(db, "submissions", docId));
@@ -353,10 +345,7 @@ function populateCategoryGrid() {
   uniqueCats.forEach(cat => {
     const icon = getCategoryIcon(cat);
     grid.innerHTML += `
-      <div class="cat-chip" data-value="${cat}">
-        <i class='bx ${icon}'></i>
-        <span class="cat-chip-name">${cat}</span>
-      </div>`;
+      <div class="cat-chip" data-value="${esc(cat)}"><i class='bx ${icon}'></i><span class="cat-chip-name">${esc(cat)}</span></div>`;
   });
 
   const chips = document.querySelectorAll('.cat-chip');
@@ -412,15 +401,15 @@ document.getElementById('btnAddPhoto').onclick = () => {
 
   populateCategoryGrid();
   hiddenInputCat.value = "";
-  selectedFiles = []; renderPreviews(); // Bersihkan preview lama
+  selectedFiles = []; renderPreviews(); showStep(0);
   const savedName = localStorage.getItem('maginti_submitter_name');
   if(savedName) document.getElementById('subName').value = savedName;
   openModal('submitModal'); 
 }
 
-function countDailyUploads() { 
-  const today = new Date(); today.setHours(0, 0, 0, 0); 
-  return allPhotos.filter(p => p.deviceId === deviceId && (p.timestamp ? p.timestamp.toDate() : new Date()) >= today).length; 
+function countDailyUploads() {
+  const q = JSON.parse(localStorage.getItem('maginti_quota') || '{}');
+  return q.date === new Date().toDateString() ? q.count : 0;
 }
 
 function compressImage(file) {
@@ -444,6 +433,8 @@ function compressImage(file) {
 document.getElementById('submitForm').onsubmit = async (e) => {
   e.preventDefault();
   
+  if (step < 2) { btnNext.click(); return; }
+  if (!valid(0) || !valid(1)) return;
   const isFile = btnTabFile.classList.contains('active');
   const userUploadsToday = countDailyUploads();
   
@@ -486,6 +477,7 @@ document.getElementById('submitForm').onsubmit = async (e) => {
       });
     }
 
+    if (!isAdmin) localStorage.setItem('maginti_quota', JSON.stringify({ date: new Date().toDateString(), count: countDailyUploads() + incomingCount }));
     if(isAdmin){
       window.showToast("Berhasil di-upload langsung ke galeri publik!", "success");
       recordAdminLog("Admin Upload", `Mengunggah foto baru "${title}" ke kategori ${category}.`);
@@ -511,21 +503,22 @@ function renderAdminDashboard() {
   pending.forEach(p => {
     list.innerHTML += `
       <div class="admin-item">
-        <img src="${p.url}" onclick='window.openViewer(${JSON.stringify(p).replace(/"/g, "&quot;")})' style="cursor:pointer;" title="Preview">
+        <img src="${esc(p.url)}" onclick="window.viewById('${p.id}')" title="Preview">
         <div class="admin-info">
-          <h4>${p.title}</h4>
-          <p>Oleh: ${p.submitterName} | Kat: ${p.category}</p>
+          <h4>${esc(p.title)}</h4>
+          <p>Oleh: ${esc(p.submitterName)} | Kat: ${esc(p.category)}</p>
         </div>
         <div class="admin-actions">
-          <button class="btn-acc" onclick="handleModeration('${p.id}', 'approved', '${p.deviceId}', '${p.title}')"><i class='bx bx-check'></i> Terima</button>
-          <button class="btn-rej" onclick="handleModeration('${p.id}', 'rejected', '${p.deviceId}', '${p.title}')"><i class='bx bx-x'></i></button>
+          <button class="btn-acc" onclick="handleModeration('${p.id}', 'approved')"><i class='bx bx-check'></i> Terima</button>
+          <button class="btn-rej" onclick="handleModeration('${p.id}', 'rejected')"><i class='bx bx-x'></i></button>
         </div>
       </div>
     `;
   });
 }
 
-window.handleModeration = async (docId, status, targetDeviceId, title) => {
+window.handleModeration = async (docId, status) => {
+  const { deviceId: targetDeviceId, title } = allPhotos.find(p => p.id === docId);
   try {
     await updateDoc(doc(db, "submissions", docId), { status: status });
     await addDoc(collection(db, "notifications"), {
@@ -540,7 +533,11 @@ window.handleModeration = async (docId, status, targetDeviceId, title) => {
 // ==========================================
 // VIEWER FULL GAMBAR & DOWNLOAD & SHARE PER FOTO
 // ==========================================
+window.viewById = id => window.openViewer(allPhotos.find(p => p.id === id));
 window.openViewer = (data) => {
+  document.getElementById('viewerKicker').innerText = data.category + ', ' + fmt(data);
+  document.getElementById('viewerCredit').innerText = `Foto: ${data.isAdmin ? 'Dev' : data.submitterName} | Arsip: maginti-album.web.id`;
+  document.getElementById('viewerImage').alt = data.title;
   const viewerImg = document.getElementById('viewerImage');
   const loading = document.getElementById('viewerLoading');
   const contentWrap = document.getElementById('viewerContent');
@@ -557,7 +554,7 @@ window.openViewer = (data) => {
   
   // LOGIKA MENAMPILKAN SUMBER/LINK ASLI JIKA ADA
   const viewerSource = document.getElementById('viewerSource');
-  if (data.sourceLink) {
+  if (/^https?:/i.test(data.sourceLink || '')) {
      viewerSource.href = data.sourceLink;
      viewerSource.style.display = 'inline-block';
      document.getElementById('viewerDesc').style.marginBottom = '4px';
@@ -596,3 +593,36 @@ window.openViewer = (data) => {
   };
   openModal('viewerModal');
 };
+
+// Form 3 langkah
+let step = 0;
+const $ = id => document.getElementById(id);
+const btnNext = $('btnNext');
+function showStep(n) {
+  step = n;
+  document.querySelectorAll('.step').forEach((el, i) => el.classList.toggle('on', i === n));
+  document.querySelectorAll('.steps li').forEach((el, i) => el.classList.toggle('on', i <= n));
+  $('btnBack').hidden = n === 0; btnNext.hidden = n === 2; $('btnSubmitForm').hidden = n !== 2;
+}
+function valid(n) {
+  let msg = '';
+  if (n === 0) {
+    if (btnTabFile.classList.contains('active')) { if (!selectedFiles.length) msg = 'Pilih minimal 1 foto.'; }
+    else if (!/^https?:\/\//i.test(subUrl.value.trim())) msg = 'Isi link gambar yang benar.';
+  }
+  if (n === 1 && ['subName','subTitle','subDesc'].some(id => !$(id).value.trim())) msg = 'Lengkapi nama, judul, dan deskripsi.';
+  if (msg) { showStep(n); showToast(msg, 'error'); }
+  return !msg;
+}
+btnNext.onclick = () => valid(step) && showStep(step + 1);
+$('btnBack').onclick = () => showStep(step - 1);
+$('drop').ondragover = e => e.preventDefault();
+$('drop').ondrop = e => { e.preventDefault(); selectedFiles.push(...[...e.dataTransfer.files].filter(f => f.type.startsWith('image/'))); renderPreviews(); };
+
+// Navigasi dan animasi
+const nav = $('mainNav'), ink = nav.querySelector('.ink');
+function moveInk(el) { nav.querySelector('.on')?.classList.remove('on'); el.classList.add('on'); ink.style.width = el.offsetWidth + 'px'; ink.style.transform = `translateX(${el.offsetLeft}px)`; }
+nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => moveInk(a)));
+addEventListener('resize', () => moveInk(nav.querySelector('.on')));
+moveInk(nav.querySelector('.on'));
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
