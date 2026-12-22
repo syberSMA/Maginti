@@ -2,12 +2,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.5.0/firebas
 import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp, where, getDocs, writeBatch } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-firestore.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyBJA-HphBU3-egRvAdcYdzTB_Bf9-mnjZY",
-  authDomain: "bankbendahara.firebaseapp.com",
-  projectId: "bankbendahara",
-  storageBucket: "bankbendahara.firebasestorage.app",
-  messagingSenderId: "87938401504",
-  appId: "1:87938401504:web:9da3e9ca0eaf1f6ad27c85"
+  apiKey: "AIzaSyDczQSXifLlzhxR-8SXjt3b8Ao4rsvqIuk",
+  authDomain: "bankbendahara-afbd2.firebaseapp.com",
+  projectId: "bankbendahara-afbd2",
+  storageBucket: "bankbendahara-afbd2.firebasestorage.app",
+  messagingSenderId: "1031600427951",
+  appId: "1:1031600427951:web:d0a64b0fdcf0b040e6555a"
 };
 
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.5.0/firebase-auth.js";
