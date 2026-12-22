@@ -9,10 +9,10 @@
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
   
   <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=7">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
@@ -25,12 +25,13 @@
   </div>
 
   <div id="mainApp">
-    <header class="mast"><img src="/logo.png" alt="Logo"><strong>Maginti Album</strong><span id="adminBadge" class="badge" style="display:none">Pengelola</span></header>
+    <header class="mast"><img src="/logo.png" alt="Logo"><div><strong>Maginti Album</strong><small><i class='bx bx-map'></i> Muna Barat, Sulawesi Tenggara</small></div><span id="adminBadge" class="badge" style="display:none">Pengelola</span></header>
     <section class="hero"><img class="on" src="https://wsrv.nl/?url=files.catbox.moe/jcud5a.png&output=webp&w=1400&q=75" alt=""><img src="https://wsrv.nl/?url=files.catbox.moe/reqrry.png&output=webp&w=1400&q=75" alt="">
       <div><h1>Cerita dari <em>Pulau Maginti</em></h1><p>Arsip foto sekolah, jalanan, dan senja di pulau.</p></div></section>
     <nav class="mainnav" id="mainNav">
       <a href="#top" class="on"><i class='bx bx-home'></i>Beranda</a>
-      <a href="#arsip"><i class='bx bx-news'></i>Arsip</a>
+      <a href="#arsip"><i class='bx bx-images'></i>Arsip</a>
+      <a href="berita.html"><i class='bx bx-news'></i>Berita</a>
       <button id="btnAddPhoto"><i class='bx bx-plus'></i>Unggah</button>
       <button id="btnNotif"><i class='bx bx-bell'></i>Notifikasi<span class="notif-badge" id="notifBadge"></span></button>
       <button id="btnMenu"><i class='bx bx-menu'></i>Menu</button>
@@ -49,12 +50,12 @@
 
       </aside><main>
       <div class="gallery" id="galleryContainer">
-        <p style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 40px;"><i class='bx bx-loader bx-spin'></i> Memuat galeri...</p>
+        <div class="sk"><div class="skeleton pic"></div><div><div class="skeleton line"></div><div class="skeleton line big"></div><div class="skeleton line"></div></div></div><div class="sk"><div class="skeleton pic"></div><div><div class="skeleton line"></div><div class="skeleton line big"></div><div class="skeleton line"></div></div></div><div class="sk"><div class="skeleton pic"></div><div><div class="skeleton line"></div><div class="skeleton line big"></div><div class="skeleton line"></div></div></div><div class="sk"><div class="skeleton pic"></div><div><div class="skeleton line"></div><div class="skeleton line big"></div><div class="skeleton line"></div></div></div>
       </div>
     
 
     </main></div>
-      <section class="creator reveal"><img class="avatar" src="/avatar.png" alt="Foto profil Saybatul Hamdi"><h2>Pembuat website</h2><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><a href="tentang.html">Baca profil lengkap</a></section>
+      <section class="creator reveal"><img class="avatar" src="/avatar.png" alt="Foto profil Saybatul Hamdi"><h2>Pembuat website</h2><p>Saybatul Hamdi adalah pelajar SMA Negeri 2 Maginti sekaligus web developer. Ia menekuni pengembangan web app, rekayasa aplikasi (app engineering), dan keamanan siber. Ia juga pembuat maginti-album.web.id, galeri arsip digital yang mendokumentasikan momen dan suasana Pulau Maginti.</p><ul class="tech"><li><img src="/icons/html5.svg" alt="">HTML</li><li><img src="/icons/javascript.svg" alt="">JavaScript</li><li><img src="/icons/java.svg" alt="">Java</li><li><img src="/icons/cplusplus.svg" alt="">C++</li><li><i class='bx bx-terminal'></i>Termux</li></ul><a href="tentang.html">Baca profil lengkap</a></section>
       <footer><p>© 2026 Saybatul Hamdi. Sumber: maginti-album.web.id</p><a href="tentang.html">Siapa Saybatul Hamdi?</a></footer>
     </div>
   </div>
@@ -185,13 +186,13 @@
 
   <div class="overlay" id="viewerModal"><article class="modal-content reader">
 <i class='bx bx-x close-modal' onclick="closeModal('viewerModal')"></i>
-<div id="viewerLoading"><i class='bx bx-loader bx-spin'></i></div>
+<div id="viewerLoading"><div class="skeleton pic wide"></div></div>
 <img id="viewerImage" class="viewer-img" alt="">
 <div id="viewerContent"><p id="viewerKicker" class="meta"></p><h2 id="viewerTitle"></h2><p id="viewerDesc"></p>
 <a id="viewerSource" target="_blank" rel="noopener" style="display:none">Lihat sumber asli</a><p id="viewerCredit" class="meta"></p>
-<div class="viewer-actions-bar"><button id="btnDownloadTrigger" class="btn-outline"><i class='bx bx-download'></i> Download</button><button class="btn-primary" id="btnShare"><i class='bx bxl-whatsapp'></i> Bagikan via WA</button></div></div>
+<div class="viewer-actions-bar"><button id="btnDownloadTrigger" class="btn-outline"><i class='bx bx-download'></i> Unduh</button><button class="btn-primary" id="btnShare"><i class='bx bxl-whatsapp'></i> Bagikan</button></div></div>
 </article></div>
 
-  <script type="module" src="script.js?v=6"></script>
+  <script type="module" src="script.js?v=7"></script>
 </body>
 </html>

@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kabar Muna Barat dan Sulawesi Tenggara | Maginti Album</title><meta name="description" content="Ringkasan berita Muna Barat dan Sulawesi Tenggara dengan tautan ke sumber asli."><link rel="canonical" href="https://maginti-album.web.id/berita.html">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"><link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'><link rel="stylesheet" href="style.css?v=7"></head>
+<body><div class="container page"><a class="back" href="./"><i class='bx bx-arrow-back'></i> Maginti Album</a><header class="prof"><h1>Kabar Daerah</h1><span class="label">Muna Barat dan Sulawesi Tenggara</span></header><div id="news" class="news"><div class="skeleton pic wide"></div><div class="skeleton pic wide"></div></div>
+<script>
+const box=document.getElementById('news'),e=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+fetch('berita.json').then(r=>r.json()).then(d=>{box.innerHTML=d.map((n,i)=>`<a class="ncard" style="animation-delay:${i*80}ms" href="${e(n.link)}" target="_blank" rel="noopener"><span class="label">${e(n.wilayah)}</span><h2>${e(n.judul)}</h2><p>${e(n.ringkas)}</p><small><i class='bx bx-link-external'></i> ${e(n.sumber)}, ${new Date(n.tanggal).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}</small></a>`).join('')}).catch(()=>box.textContent='Berita gagal dimuat.');
+</script><footer><p>© 2026 Saybatul Hamdi. Sumber: maginti-album.web.id</p></footer></div></body></html>

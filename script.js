@@ -40,6 +40,7 @@ const defaultIcons = [
 
 function getCategoryIcon(catName) {
   const nameL = catName.toUpperCase();
+  if (nameL.includes('SMA')) return 'bxs-school';
   for (const item of defaultIcons) {
     if (nameL.includes(item.key)) return item.icon;
   }
